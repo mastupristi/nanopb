@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+enum Mode {
+    MODE_ZERO = 0;
+    MODE_ONE = 1;
+}
+
+message SubMessage {
+    int32 value = 1;
+}
+
+message TestMessage {
+    int32 int_value = 1;
+    float float_value = 2;
+    bool bool_value = 3;
+    Mode enum_value = 4;
+    string string_value = 5;
+    bytes bytes_value = 6;
+    SubMessage sub = 7;
+    repeated int32 array = 8;
+}
+
+message OneField {
+    int32 value = 1;
+}

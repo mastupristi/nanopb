@@ -43,6 +43,13 @@
  * Such example is older protobuf.js. */
 /* #define PB_ENCODE_ARRAYS_UNPACKED 1 */
 
+/* Encode proto3 singular fields that have no has_ field also when they
+ * have their default value (zero, empty string or empty submessage).
+ * The output is larger and is not the canonical proto3 encoding, but all
+ * decoders accept it. Use it when the decoder uses PB_DECODE_NOINIT to keep
+ * application defaults for the fields that older messages do not have. */
+/* #define PB_ENCODE_IMPLICIT_DEFAULTS 1 */
+
 /* Enable conversion of doubles to floats for platforms that do not
  * support 64-bit doubles. Most commonly AVR. */
 /* #define PB_CONVERT_DOUBLE_FLOAT 1 */
