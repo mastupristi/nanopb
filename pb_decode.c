@@ -164,6 +164,7 @@ pb_istream_t pb_istream_from_buffer(const pb_byte_t *buf, size_t msglen)
 #ifdef PB_MESSAGE_NESTING_MAX
     stream.depth = 0;
 #endif
+    stream.noinit_arrays = false;
     return stream;
 }
 
@@ -525,7 +526,9 @@ static bool checkreturn decode_static_field(pb_istream_t *stream, pb_wire_type_t
                 if ((*size)++ >= field->array_size)
                     PB_RETURN_ERROR(stream, "array overflow");
 
-                if (PB_LTYPE_IS_SUBMSG(field->type))
+                /* With PB_DECODE_NOINIT_ARRAYS the caller has initialized
+                 * the entry, and the decoded fields are merged into it. */
+                if (PB_LTYPE_IS_SUBMSG(field->type) && !stream->noinit_arrays)
                 {
                     /* The entry is now counted, so pb_release() will walk it
                      * even if decoding fails before pb_dec_submessage().
@@ -1253,6 +1256,8 @@ bool checkreturn pb_decode_ex(pb_istream_t *stream, const pb_msgdesc_t *fields, 
 {
     bool status;
 
+    stream->noinit_arrays = (flags & PB_DECODE_NOINIT_ARRAYS) != 0;
+
     if ((flags & PB_DECODE_DELIMITED) == 0)
     {
       status = pb_decode_inner(stream, fields, dest_struct, flags);
@@ -1280,6 +1285,8 @@ bool checkreturn pb_decode_ex(pb_istream_t *stream, const pb_msgdesc_t *fields, 
 bool checkreturn pb_decode(pb_istream_t *stream, const pb_msgdesc_t *fields, void *dest_struct)
 {
     bool status;
+
+    stream->noinit_arrays = false;
 
     status = pb_decode_inner(stream, fields, dest_struct, 0);
 

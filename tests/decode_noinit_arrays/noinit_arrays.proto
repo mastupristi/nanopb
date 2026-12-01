@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+/* Old version of the messages: the entry has no field 'b' */
+message EntryV1 {
+    int32 a = 1;
+}
+
+message GroupV1 {
+    repeated EntryV1 inner = 1;
+}
+
+message MessageV1 {
+    repeated EntryV1 entries = 1;
+    GroupV1 group = 2;
+}
+
+/* New version: field 'b' added to the entry */
+message EntryV2 {
+    int32 a = 1;
+    int32 b = 2;
+}
+
+message GroupV2 {
+    repeated EntryV2 inner = 1;
+}
+
+message MessageV2 {
+    repeated EntryV2 entries = 1;
+    GroupV2 group = 2;
+}

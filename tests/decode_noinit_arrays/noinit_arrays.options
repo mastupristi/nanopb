@@ -1,0 +1,2 @@
+*.entries max_count:3 fixed_count:true
+*.inner max_count:2 fixed_count:true

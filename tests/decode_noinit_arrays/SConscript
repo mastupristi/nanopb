@@ -1,0 +1,10 @@
+# Test the PB_DECODE_NOINIT_ARRAYS flag: the entries of static repeated
+# submessage fields keep the values that the message does not have.
+
+Import("env")
+
+env.NanopbProto(["noinit_arrays", "noinit_arrays.options"])
+p = env.Program(["noinit_arrays.c", "noinit_arrays.pb.c",
+                 "$COMMON/pb_encode.o", "$COMMON/pb_decode.o",
+                 "$COMMON/pb_common.o"])
+env.RunTest(p)

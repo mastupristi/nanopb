@@ -58,19 +58,24 @@ struct pb_istream_s
 #ifdef PB_MESSAGE_NESTING_MAX
     pb_size_t depth;
 #endif
+
+    /* Set from PB_DECODE_NOINIT_ARRAYS by pb_decode_ex(). Substreams are
+     * copies of their parent stream, so the setting applies to all the
+     * nested messages. */
+    bool noinit_arrays;
 };
 
 #ifdef PB_MESSAGE_NESTING_MAX
 # ifndef PB_NO_ERRMSG
-#  define PB_ISTREAM_EMPTY {0,0,0,0,0}
+#  define PB_ISTREAM_EMPTY {0,0,0,0,0,0}
 # else
-#  define PB_ISTREAM_EMPTY {0,0,0,0}
+#  define PB_ISTREAM_EMPTY {0,0,0,0,0}
 # endif
 #else
 # ifndef PB_NO_ERRMSG
-#  define PB_ISTREAM_EMPTY {0,0,0,0}
+#  define PB_ISTREAM_EMPTY {0,0,0,0,0}
 # else
-#  define PB_ISTREAM_EMPTY {0,0,0}
+#  define PB_ISTREAM_EMPTY {0,0,0,0}
 # endif
 #endif
 
@@ -117,11 +122,20 @@ bool pb_decode(pb_istream_t *stream, const pb_msgdesc_t *fields, void *dest_stru
  *                           most other protobuf implementations, so PB_DECODE_DELIMITED
  *                           is a better option for compatibility.
  *
+ * PB_DECODE_NOINIT_ARRAYS:  Use with PB_DECODE_NOINIT. Do not initialize the
+ *                           entries of static repeated submessage fields
+ *                           either: the decoded fields are merged into the entry
+ *                           at the same index. A field that the message does not
+ *                           have keeps the value of the structure. The caller
+ *                           must initialize the complete structure before the
+ *                           decoding. Most useful with fixed_count arrays.
+ *
  * Multiple flags can be combined with bitwise or (| operator)
  */
 #define PB_DECODE_NOINIT          0x01U
 #define PB_DECODE_DELIMITED       0x02U
 #define PB_DECODE_NULLTERMINATED  0x04U
+#define PB_DECODE_NOINIT_ARRAYS   0x08U
 bool pb_decode_ex(pb_istream_t *stream, const pb_msgdesc_t *fields, void *dest_struct, unsigned int flags);
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */

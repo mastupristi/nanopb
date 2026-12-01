@@ -853,6 +853,7 @@ Same as [pb_decode](#pb_decode), but allows extended options.
 The following options can be defined and combined with bitwise `|` operator:
 
 * `PB_DECODE_NOINIT`: Do not initialize structure before decoding. This can be used to combine multiple messages, or if you have already initialized the message structure yourself.
+* `PB_DECODE_NOINIT_ARRAYS`: Use with `PB_DECODE_NOINIT`. Do not initialize the entries of static repeated submessage fields either: the decoded fields are merged into the entry at the same index, and a field that the message does not have keeps the value of the structure. The caller must initialize the complete structure before decoding. Most useful with `fixed_count` arrays, for example to keep application defaults for the fields that older messages do not have.
 
 * `PB_DECODE_DELIMITED`: Expect a length prefix in varint format before message. The counterpart of `PB_ENCODE_DELIMITED`.
 
