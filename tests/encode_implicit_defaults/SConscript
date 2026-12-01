@@ -1,0 +1,21 @@
+# Test the PB_ENCODE_IMPLICIT_DEFAULTS option: proto3 fields that have
+# their default value are encoded too.
+
+Import("env")
+
+opts = env.Clone()
+opts.Append(CPPDEFINES = {'PB_ENCODE_IMPLICIT_DEFAULTS': 1})
+
+# Build the core with the option and with the strict flags, so that an
+# unused function also stops the build.
+strict = opts.Clone()
+strict.Append(CFLAGS = strict['CORECFLAGS'])
+strict.Object("pb_encode_implicit.o", "$NANOPB/pb_encode.c")
+strict.Object("pb_decode_implicit.o", "$NANOPB/pb_decode.c")
+strict.Object("pb_common_implicit.o", "$NANOPB/pb_common.c")
+
+opts.NanopbProto(["implicit_defaults", "implicit_defaults.options"])
+p = opts.Program(["implicit_defaults.c", "implicit_defaults.pb.c",
+                  "pb_encode_implicit.o", "pb_decode_implicit.o",
+                  "pb_common_implicit.o"])
+opts.RunTest(p)

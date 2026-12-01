@@ -23,7 +23,9 @@
  **************************************/
 static bool checkreturn buf_write(pb_ostream_t *stream, const pb_byte_t *buf, size_t count);
 static bool checkreturn encode_array(pb_ostream_t *stream, pb_field_iter_t *field);
+#ifndef PB_ENCODE_IMPLICIT_DEFAULTS
 static bool checkreturn pb_check_proto3_default_value(const pb_field_iter_t *field);
+#endif
 static bool checkreturn encode_basic_field(pb_ostream_t *stream, const pb_field_iter_t *field);
 static bool checkreturn encode_callback_field(pb_ostream_t *stream, const pb_field_iter_t *field);
 static bool checkreturn encode_field(pb_ostream_t *stream, pb_field_iter_t *field);
@@ -248,6 +250,7 @@ static bool checkreturn encode_array(pb_ostream_t *stream, pb_field_iter_t *fiel
     return true;
 }
 
+#ifndef PB_ENCODE_IMPLICIT_DEFAULTS
 /* In proto3, all fields are optional and are only encoded if their value is "non-zero".
  * This function implements the check for the zero value. */
 static bool checkreturn pb_check_proto3_default_value(const pb_field_iter_t *field)
@@ -365,6 +368,7 @@ static bool checkreturn pb_check_proto3_default_value(const pb_field_iter_t *fie
 
     return false; /* Not typically reached, safe default for weird special cases. */
 }
+#endif
 
 /* Encode a field with static or pointer allocation, i.e. one whose data
  * is available to the encoder directly. */
@@ -448,8 +452,10 @@ static bool checkreturn encode_field(pb_ostream_t *stream, pb_field_iter_t *fiel
         else if (PB_ATYPE(field->type) == PB_ATYPE_STATIC)
         {
             /* Proto3 singular field */
+#ifndef PB_ENCODE_IMPLICIT_DEFAULTS
             if (pb_check_proto3_default_value(field))
                 return true;
+#endif
         }
     }
 
