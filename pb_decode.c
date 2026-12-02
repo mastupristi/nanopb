@@ -1680,6 +1680,11 @@ static bool checkreturn pb_dec_string(pb_istream_t *stream, const pb_field_iter_
     {
         if (alloc_size > field->data_size)
             PB_RETURN_ERROR(stream, "string overflow");
+
+        /* Clear the bytes after the terminator. With PB_DECODE_NOINIT the
+         * field keeps its old content, and a shorter string would leave the
+         * end of the old one after the terminator. */
+        memset(dest + alloc_size, 0, field->data_size - alloc_size);
     }
     
     dest[size] = 0;

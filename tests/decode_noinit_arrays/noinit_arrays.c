@@ -1,6 +1,8 @@
 /* Tests for PB_DECODE_NOINIT_ARRAYS: an old message is decoded into the
- * new structure, which the application has filled with its defaults. */
+ * new structure, which the application has filled with its defaults.
+ * Also: a decoded string clears the end of the old value. */
 
+#include <string.h>
 #include <pb_encode.h>
 #include <pb_decode.h>
 #include <unittests.h>
@@ -87,6 +89,29 @@ int main()
         TEST(pb_decode_ex(&stream, MessageV2_fields, &msg, PB_DECODE_NOINIT));
         TEST(msg.entries[0].a == 1 && msg.entries[0].b == 0);
         TEST(msg.group.inner[0].a == 4 && msg.group.inner[0].b == 0);
+    }
+
+    COMMENT("A decoded string clears the end of the old value after its terminator")
+    {
+        static const char expected[16] = "Sub";
+        uint8_t namebuf[64];
+        pb_ostream_t ostream = pb_ostream_from_buffer(namebuf, sizeof(namebuf));
+        Names stored = Names_init_zero;
+        Names msg = Names_init_zero;
+        pb_istream_t stream;
+
+        strcpy(stored.entries[0].name, "Sub");
+        strcpy(stored.entries[1].name, "Sub");
+        TEST(pb_encode(&ostream, Names_fields, &stored));
+
+        /* Application defaults longer than the stored strings */
+        strcpy(msg.entries[0].name, "Speaker Descr");
+        strcpy(msg.entries[1].name, "Speaker Descr");
+        stream = pb_istream_from_buffer(namebuf, ostream.bytes_written);
+        TEST(pb_decode_ex(&stream, Names_fields, &msg,
+                          PB_DECODE_NOINIT | PB_DECODE_NOINIT_ARRAYS));
+        TEST(memcmp(msg.entries[0].name, expected, sizeof(expected)) == 0);
+        TEST(memcmp(msg.entries[1].name, expected, sizeof(expected)) == 0);
     }
 
     COMMENT("pb_decode() clears the setting of the stream")

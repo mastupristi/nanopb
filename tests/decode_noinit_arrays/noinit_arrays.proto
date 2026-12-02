@@ -28,3 +28,12 @@ message MessageV2 {
     repeated EntryV2 entries = 1;
     GroupV2 group = 2;
 }
+
+/* A static string in an array of messages */
+message NamedEntry {
+    string name = 1;
+}
+
+message Names {
+    repeated NamedEntry entries = 1;
+}

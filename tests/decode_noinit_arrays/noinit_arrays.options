@@ -1,2 +1,4 @@
 *.entries max_count:3 fixed_count:true
 *.inner max_count:2 fixed_count:true
+NamedEntry.name max_size:16
+Names.entries max_count:2 fixed_count:true
